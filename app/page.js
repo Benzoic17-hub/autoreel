@@ -1,139 +1,403 @@
 'use client'
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { CAPTIONS, MUSIC, NICHES, STYLES, VOICES } from '../lib/constants'
+import ReelPreviewPhone from '../components/ReelPreviewPhone'
+import {
+  ArrowRightIcon,
+  BrandMark,
+  CheckIcon,
+  FilmIcon,
+  MicIcon,
+  MusicIcon,
+  SettingsIcon,
+  SparklesIcon,
+} from '../components/Icons'
+
+const DEMO_PRESETS = [
+  {
+    label: 'Motivation',
+    niche: NICHES[0],
+    style: STYLES[0],
+    caption: CAPTIONS[0],
+    voice: VOICES[1],
+    music: MUSIC[0],
+  },
+  {
+    label: 'Scary Stories',
+    niche: NICHES[3],
+    style: STYLES[2],
+    caption: CAPTIONS[1],
+    voice: VOICES[3],
+    music: MUSIC[2],
+  },
+  {
+    label: 'Money & Finance',
+    niche: NICHES[1],
+    style: STYLES[3],
+    caption: CAPTIONS[3],
+    voice: VOICES[4],
+    music: MUSIC[3],
+  },
+  {
+    label: 'Life Advice',
+    niche: NICHES[2],
+    style: STYLES[1],
+    caption: CAPTIONS[2],
+    voice: VOICES[0],
+    music: MUSIC[1],
+  },
+]
+
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    title: 'Choose a niche or topic',
+    desc: 'Pick from 10 proven viral niches or type any custom prompt you want narrated.',
+  },
+  {
+    step: '02',
+    title: 'Dial in visuals, audio & captions',
+    desc: 'Pair 9:16 footage with a studio AI narrator, soundtrack, and synced caption style.',
+  },
+  {
+    step: '03',
+    title: 'Export & publish anywhere',
+    desc: 'Download your rendered MP4 and copy the script — ready for TikTok, Reels, or Shorts.',
+  },
+]
+
+const FEATURES = [
+  {
+    icon: SparklesIcon,
+    title: 'High-Retention AI Scripts',
+    desc: 'Punchy 20–30 second hooks structured to keep viewers watching until the final frame.',
+  },
+  {
+    icon: MicIcon,
+    title: '5 Natural Studio Voices',
+    desc: 'Powered by ElevenLabs narration with crisp pacing tailored for faceless storytelling.',
+  },
+  {
+    icon: MusicIcon,
+    title: 'Balanced Music Mixing',
+    desc: 'Optional background tracks mixed softly beneath the voiceover with smooth fades.',
+  },
+  {
+    icon: FilmIcon,
+    title: 'Timed 9:16 Captions',
+    desc: 'Phrase-by-phrase styled captions rendered directly into vertical MP4 exports.',
+  },
+]
 
 export default function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const router = useRouter()
+  const [activeDemo, setActiveDemo] = useState(0)
 
-  const handleGetStarted = () => {
-    router.push('/create')
-  }
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveDemo((prev) => (prev + 1) % DEMO_PRESETS.length)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const currentDemo = DEMO_PRESETS[activeDemo]
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#ffffff', fontFamily: 'system-ui, sans-serif' }}>
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Sticky Navbar */}
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/75">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <BrandMark className="w-8 h-8 transition-transform group-hover:scale-105" />
+            <span className="text-lg font-extrabold tracking-tight text-slate-900">
+              Auto<span className="text-violet-600">Reel</span>
+            </span>
+          </Link>
 
-      {/* Navbar */}
-      <nav style={{ padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #F1F5F9', position: 'sticky', top: 0, backgroundColor: 'white', zIndex: 100 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '24px' }}>🎬</span>
-          <span style={{ fontSize: '20px', fontWeight: '800', color: '#7C3AED' }}>AutoReel</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <button onClick={handleGetStarted}
-            style={{ backgroundColor: 'white', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '8px 20px', fontSize: '14px', fontWeight: '600', color: '#374151', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <img src="https://www.google.com/favicon.ico" width="16" height="16" alt="G" />
-            Sign in with Google
-          </button>
-          <button onClick={handleGetStarted}
-            style={{ backgroundColor: '#7C3AED', border: 'none', borderRadius: '8px', padding: '8px 20px', fontSize: '14px', fontWeight: '700', color: 'white', cursor: 'pointer' }}>
-            Get started
-          </button>
-        </div>
-      </nav>
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+            <a href="#niches" className="hover:text-slate-900 transition-colors">
+              Niches
+            </a>
+            <a href="#how-it-works" className="hover:text-slate-900 transition-colors">
+              How it works
+            </a>
+            <Link href="/videos" className="hover:text-slate-900 transition-colors">
+              My Videos
+            </Link>
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors"
+            >
+              <SettingsIcon className="w-4 h-4 text-slate-400" />
+              Settings
+            </Link>
+          </nav>
 
-      {/* Hero */}
-      <div style={{ textAlign: 'center', padding: '80px 24px 60px', maxWidth: '700px', margin: '0 auto' }}>
-        {/* Trust badge */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '32px' }}>
-          <div style={{ display: 'flex' }}>
-            {['#FF6B6B','#4ECDC4','#45B7D1','#96CEB4','#FFEAA7'].map((c, i) => (
-              <div key={i} style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: c, border: '2px solid white', marginLeft: i > 0 ? '-8px' : '0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
-                {['😊','🎯','🚀','💪','⭐'][i]}
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/settings"
+              className="md:hidden inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              aria-label="API Settings"
+            >
+              <SettingsIcon className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/create"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.99] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all"
+            >
+              Open Studio
+              <ArrowRightIcon className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-b from-violet-50/60 via-white to-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full bg-violet-200/35 blur-3xl"
+        />
+
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Hero copy */}
+            <div className="lg:col-span-7 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 rounded-full bg-violet-100/80 border border-violet-200/80 px-3.5 py-1.5 text-xs font-semibold text-violet-700 mb-6">
+                <SparklesIcon className="w-3.5 h-3.5" />
+                AI Script + Voiceover + Timed Captions + 9:16 MP4
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-black tracking-tight text-slate-900 leading-[1.08] mb-5">
+                Create viral faceless{' '}
+                <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
+                  videos on auto-pilot
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+                Turn any topic into a studio-narrated vertical video with synced
+                captions and background music — built for TikTok, Instagram
+                Reels, and YouTube Shorts.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 mb-7">
+                <Link
+                  href="/create"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-600 hover:bg-violet-700 px-7 py-4 text-base font-bold text-white shadow-brand transition-all active:scale-[0.99]"
+                >
+                  <SparklesIcon className="w-4 h-4" />
+                  Create Your First Video
+                  <ArrowRightIcon className="w-4 h-4" />
+                </Link>
+                <a
+                  href="#niches"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 px-6 py-4 text-base font-semibold text-slate-700 transition-colors"
+                >
+                  Browse Niches
+                </a>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckIcon className="w-3.5 h-3.5 text-emerald-500" />2 free
+                  videos every day
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckIcon className="w-3.5 h-3.5 text-emerald-500" />
+                  Ready in ~1–2 minutes
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckIcon className="w-3.5 h-3.5 text-emerald-500" />
+                  No editing skills needed
+                </span>
+              </div>
+            </div>
+
+            {/* Interactive 9:16 Live Preview */}
+            <div className="lg:col-span-5 flex flex-col items-center">
+              <ReelPreviewPhone
+                topic={currentDemo.niche.sampleHook}
+                style={currentDemo.style}
+                caption={currentDemo.caption}
+                voice={currentDemo.voice}
+                music={currentDemo.music}
+              />
+
+              {/* Interactive preset switcher */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                {DEMO_PRESETS.map((preset, idx) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setActiveDemo(idx)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
+                      activeDemo === idx
+                        ? 'bg-violet-600 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {preset.niche.emoji} {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Niches Showcase */}
+      <section id="niches" className="bg-slate-50 py-16 sm:py-20 border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-violet-600 mb-2">
+              Pick Your Niche
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+              Built for every viral faceless channel
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600">
+              Click any niche below to jump straight into the studio with that
+              preset ready to customize.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            {NICHES.map((niche) => (
+              <Link
+                key={niche.id}
+                href={`/create?niche=${encodeURIComponent(niche.id)}`}
+                className="group rounded-2xl bg-white border border-slate-200/90 hover:border-violet-400 p-5 text-left shadow-soft hover:shadow-md transition-all hover:-translate-y-0.5"
+              >
+                <div className="text-2xl mb-3 transition-transform group-hover:scale-110 inline-block">
+                  {niche.emoji}
+                </div>
+                <div className="text-sm font-bold text-slate-900 group-hover:text-violet-700 transition-colors mb-1">
+                  {niche.label}
+                </div>
+                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                  {niche.desc}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section id="how-it-works" className="py-16 sm:py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-xl mx-auto mb-12">
+            <p className="text-xs font-bold uppercase tracking-widest text-violet-600 mb-2">
+              Simple Workflow
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+              From idea to 9:16 MP4 in 3 steps
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600">
+              No timeline editing, no caption alignment headaches, no stock hunt.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {HOW_IT_WORKS.map((item) => (
+              <div
+                key={item.step}
+                className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-6"
+              >
+                <div className="w-10 h-10 rounded-xl bg-violet-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm mb-4">
+                  {item.step}
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  {item.desc}
+                </p>
               </div>
             ))}
           </div>
-          <span style={{ fontSize: '14px', color: '#64748B' }}>Trusted by <strong>10k+</strong> creators</span>
+
+          {/* Feature Grid */}
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {FEATURES.map((feat) => {
+              const Icon = feat.icon
+              return (
+                <div
+                  key={feat.title}
+                  className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-3.5">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-900 mb-1.5">
+                    {feat.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {feat.desc}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
         </div>
+      </section>
 
-        <h1 style={{ fontSize: '52px', fontWeight: '900', color: '#0F172A', lineHeight: '1.1', marginBottom: '20px' }}>
-          Create viral faceless<br />
-          <span style={{ color: '#7C3AED' }}>videos on auto-pilot</span>
-        </h1>
-
-        <p style={{ fontSize: '18px', color: '#64748B', marginBottom: '16px', lineHeight: '1.6' }}>
-          The only AI that generates faceless videos instantly.<br />
-          Perfect for TikTok, Instagram & YouTube.
-        </p>
-
-        {/* Platform icons */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginBottom: '40px' }}>
-          <span style={{ fontSize: '13px', color: '#94A3B8' }}>Perfect for</span>
-          <span style={{ fontSize: '22px' }}>▶️</span>
-          <span style={{ fontSize: '22px' }}>📸</span>
-          <span style={{ fontSize: '22px' }}>🎵</span>
+      {/* Bottom CTA */}
+      <section className="px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
+        <div className="max-w-5xl mx-auto rounded-3xl bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-700 px-6 sm:px-12 py-12 sm:py-16 text-center text-white shadow-xl">
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-3">
+            Start creating faceless reels today
+          </h2>
+          <p className="text-violet-100 text-sm sm:text-base max-w-lg mx-auto mb-8">
+            Generate up to 2 free vertical videos every day. Customize your
+            script, voiceover, music, and captions in one studio.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href="/create"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-white hover:bg-violet-50 px-8 py-4 text-base font-bold text-violet-700 shadow-md transition-all"
+            >
+              <SparklesIcon className="w-4 h-4" />
+              Launch AutoReel Studio
+            </Link>
+            <Link
+              href="/settings"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 px-6 py-4 text-sm font-semibold text-white transition-colors"
+            >
+              <SettingsIcon className="w-4 h-4" />
+              Configure API Keys
+            </Link>
+          </div>
         </div>
-
-        <button onClick={handleGetStarted}
-          style={{ backgroundColor: '#7C3AED', border: 'none', borderRadius: '14px', padding: '18px 48px', fontSize: '18px', fontWeight: '800', color: 'white', cursor: 'pointer', boxShadow: '0 8px 32px rgba(124,58,237,0.4)', display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-          ⚡ Create your first video
-        </button>
-        <p style={{ fontSize: '13px', color: '#94A3B8' }}>Get your video in less than 2 minutes</p>
-      </div>
-
-      {/* Features row */}
-      <div style={{ backgroundColor: '#F8FAFC', padding: '60px 24px' }}>
-        <p style={{ textAlign: 'center', fontSize: '14px', color: '#94A3B8', marginBottom: '40px', textTransform: 'uppercase', letterSpacing: '2px', fontWeight: '600' }}>Creates videos for any niche</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', maxWidth: '900px', margin: '0 auto' }}>
-          {[
-            { emoji: '💪', label: 'Motivation' },
-            { emoji: '💰', label: 'Money & Finance' },
-            { emoji: '😨', label: 'Scary Stories' },
-            { emoji: '🧠', label: 'Life Advice' },
-            { emoji: '🌍', label: 'Africa Stories' },
-            { emoji: '🏋️', label: 'Fitness' },
-            { emoji: '📱', label: 'Tech & AI' },
-            { emoji: '🏆', label: 'Success' },
-          ].map((n, i) => (
-            <div key={i} style={{ backgroundColor: 'white', borderRadius: '12px', padding: '20px', textAlign: 'center', border: '1px solid #E2E8F0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>{n.emoji}</div>
-              <div style={{ fontSize: '14px', fontWeight: '600', color: '#374151' }}>{n.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* How it works */}
-      <div style={{ padding: '80px 24px', maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '36px', fontWeight: '900', color: '#0F172A', marginBottom: '12px' }}>How it works</h2>
-        <p style={{ color: '#64748B', marginBottom: '48px' }}>Create a professional video in 3 simple steps</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' }}>
-          {[
-            { step: '1', emoji: '🎯', title: 'Choose your niche', desc: 'Pick from 10+ niches or type your own topic' },
-            { step: '2', emoji: '⚙️', title: 'Customize', desc: 'Select background, music, and caption style' },
-            { step: '3', emoji: '🎬', title: 'Download & Post', desc: 'Get your MP4 ready to post anywhere' },
-          ].map((item, i) => (
-            <div key={i} style={{ textAlign: 'center' }}>
-              <div style={{ width: '56px', height: '56px', backgroundColor: '#7C3AED', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', margin: '0 auto 16px', boxShadow: '0 4px 16px rgba(124,58,237,0.3)' }}>
-                {item.emoji}
-              </div>
-              <div style={{ fontSize: '12px', color: '#7C3AED', fontWeight: '700', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '1px' }}>Step {item.step}</div>
-              <div style={{ fontSize: '17px', fontWeight: '700', color: '#0F172A', marginBottom: '8px' }}>{item.title}</div>
-              <div style={{ fontSize: '13px', color: '#64748B', lineHeight: '1.5' }}>{item.desc}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* CTA */}
-      <div style={{ backgroundColor: '#7C3AED', padding: '80px 24px', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '36px', fontWeight: '900', color: 'white', marginBottom: '16px' }}>Start creating for free</h2>
-        <p style={{ color: '#DDD6FE', fontSize: '16px', marginBottom: '32px' }}>2 free videos every day. No credit card needed.</p>
-        <button onClick={handleGetStarted}
-          style={{ backgroundColor: 'white', border: 'none', borderRadius: '12px', padding: '16px 48px', fontSize: '17px', fontWeight: '800', color: '#7C3AED', cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,0.2)' }}>
-          ⚡ Get Started Free
-        </button>
-      </div>
+      </section>
 
       {/* Footer */}
-      <div style={{ backgroundColor: '#0F172A', padding: '32px 24px', textAlign: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '12px' }}>
-          <span style={{ fontSize: '20px' }}>🎬</span>
-          <span style={{ fontSize: '16px', fontWeight: '800', color: 'white' }}>AutoReel</span>
+      <footer className="border-t border-slate-200 bg-slate-950 text-slate-400 py-10 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="w-7 h-7" />
+            <span className="text-sm font-bold text-white">AutoReel</span>
+            <span className="text-xs text-slate-500">
+              • AI Faceless Video Studio
+            </span>
+          </div>
+          <div className="flex items-center gap-6 text-xs font-medium">
+            <Link href="/create" className="hover:text-white transition-colors">
+              Studio
+            </Link>
+            <Link href="/videos" className="hover:text-white transition-colors">
+              My Videos
+            </Link>
+            <Link href="/settings" className="hover:text-white transition-colors">
+              API Settings
+            </Link>
+          </div>
+          <p className="text-xs text-slate-500">
+            © {new Date().getFullYear()} AutoReel. All rights reserved.
+          </p>
         </div>
-        <p style={{ color: '#475569', fontSize: '13px' }}>© 2025 AutoReel. Generate viral faceless videos instantly.</p>
-      </div>
-
+      </footer>
     </div>
   )
 }
