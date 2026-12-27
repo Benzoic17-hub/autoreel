@@ -1,7 +1,15 @@
 import { neon } from '@neondatabase/serverless'
 
-const sql = process.env.DATABASE_URL
+export function isDatabaseConfigured() {
+  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim())
+}
+
+const sql = isDatabaseConfigured()
   ? neon(process.env.DATABASE_URL)
-  : () => { throw new Error('DATABASE_URL not set') }
+  : () => {
+      const err = new Error('DATABASE_URL is not configured')
+      err.code = 'DATABASE_NOT_CONFIGURED'
+      throw err
+    }
 
 export default sql

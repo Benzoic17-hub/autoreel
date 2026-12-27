@@ -1,74 +1,102 @@
+import sql, { isDatabaseConfigured } from '../utils/sql'
 import { initDB } from '../utils/initDB'
-import sql from '../utils/sql'
-
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+import { getDailyUsage } from '../../../lib/db'
+import {
+  generateScript,
+  generateVoice,
+  mergeVideoAndWait,
+} from '../../../lib/services/pipeline'
 
 export async function POST(request) {
   try {
-    const { deviceId, topic, backgroundUrl } = await request.json()
-    if (!deviceId || !topic) return Response.json({ error: 'Device ID and topic are required' }, { status: 400 })
+    const body = await request.json()
+    const {
+      deviceId,
+      topic,
+      backgroundUrl,
+      musicUrl = null,
+      captionStyle = 'bold',
+      voiceId,
+    } = body || {}
 
-    await initDB()
-
-    // Check usage limit
-    const today = new Date(); today.setHours(0, 0, 0, 0)
-    const usageResult = await sql`
-      SELECT COUNT(*) as count FROM video_usage
-      WHERE device_id = ${deviceId} AND generated_at >= ${today.toISOString()}
-    `
-    const count = parseInt(usageResult[0].count)
-    if (count >= 2) {
-      return Response.json({ error: 'Daily limit reached. You have used all 2 free videos today.' }, { status: 429 })
+    if (!deviceId || !topic) {
+      return Response.json(
+        { error: 'Device ID and topic are required.' },
+        { status: 400 }
+      )
     }
 
-    // Step 1: Generate script
-    const scriptRes = await fetch(`${BASE_URL}/api/generate-script`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic }),
-    })
-    if (!scriptRes.ok) throw new Error('Failed to generate script')
-    const { script } = await scriptRes.json()
-
-    // Step 2: Generate voice (returns public URL)
-    const voiceRes = await fetch(`${BASE_URL}/api/generate-voice`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ script }),
-    })
-    if (!voiceRes.ok) {
-      const err = await voiceRes.json()
-      throw new Error(err.error || 'Failed to generate voice')
+    const usage = await getDailyUsage(deviceId)
+    if (!usage.canGenerate) {
+      return Response.json(
+        {
+          error: `Daily limit reached. You have used all ${usage.limit} free videos today.`,
+          code: 'QUOTA_EXCEEDED',
+        },
+        { status: 429 }
+      )
     }
-    const { audioUrl } = await voiceRes.json()
 
-    // Step 3: Merge video
-    const mergeRes = await fetch(`${BASE_URL}/api/merge-video`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ script, audioUrl, topic, backgroundUrl }),
+    const requestOrigin = new URL(request.url).origin
+
+    // Step 1: Generate script directly (no brittle HTTP self-fetch)
+    const { script } = await generateScript({ topic })
+
+    // Step 2: Generate voiceover
+    const { audioUrl, voiceId: resolvedVoiceId } = await generateVoice({
+      script,
+      voiceId,
+      requestOrigin,
     })
-    if (!mergeRes.ok) {
-      const err = await mergeRes.json()
-      throw new Error(err.error || 'Failed to merge video')
-    }
-    const { videoUrl } = await mergeRes.json()
 
-    // Step 4: Record usage
-    await sql`
-      INSERT INTO video_usage (device_id, topic, script, video_url)
-      VALUES (${deviceId}, ${topic}, ${script}, ${videoUrl})
-    `
+    // Step 3: Render final 9:16 video with captions + optional background music
+    const { videoUrl } = await mergeVideoAndWait({
+      script,
+      audioUrl,
+      backgroundUrl,
+      musicUrl,
+      captionStyle,
+    })
+
+    // Step 4: Record usage in database
+    let savedId = null
+    if (isDatabaseConfigured()) {
+      await initDB()
+      const inserted = await sql`
+        INSERT INTO video_usage (
+          device_id, topic, script, video_url, audio_url, caption_style, voice_id, background_url, music_url
+        )
+        VALUES (
+          ${deviceId}, ${topic}, ${script}, ${videoUrl}, ${audioUrl}, ${captionStyle}, ${resolvedVoiceId}, ${backgroundUrl || null}, ${musicUrl || null}
+        )
+        RETURNING id
+      `
+      savedId = inserted[0]?.id ?? null
+    }
+
+    const remaining = usage.unlimited
+      ? usage.limit
+      : Math.max(0, usage.remaining - 1)
 
     return Response.json({
       success: true,
+      id: savedId,
       script,
       audioUrl,
       videoUrl,
-      remaining: Math.max(0, 2 - count - 1),
+      captionStyle,
+      voiceId: resolvedVoiceId,
+      remaining,
+      unlimited: usage.unlimited,
     })
   } catch (error) {
     console.error('Generate video error:', error)
-    return Response.json({ error: error.message || 'Failed to generate video' }, { status: 500 })
+    return Response.json(
+      {
+        error: error.message || 'Failed to generate video',
+        code: error.code || null,
+      },
+      { status: error.status || 500 }
+    )
   }
 }
